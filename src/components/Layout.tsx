@@ -1,18 +1,16 @@
-import { useEffect, useRef, useState } from "react";
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import logo from "../assets/logo-light.png";
-import { BRAND, whatsappHref } from "../data/site";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { ShoppingBag } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import logo from "@/assets/logo-light.png";
+import { BRAND, whatsappHref } from "@/data/site";
+import { useCart } from "@/lib/cart";
 
 type DropItem = { to: string; label: string; hash?: string };
 
 const SERVICES_DROP: DropItem[] = [
   { to: "/services", label: "Technical Services" },
-  { to: "/services", label: "How It Works", hash: "#how-it-works" },
+  { to: "/services", label: "How It Works", hash: "how-it-works" },
 ];
-
-function hrefOf(item: DropItem) {
-  return item.hash ? `${item.to}${item.hash}` : item.to;
-}
 
 function DesktopDrop({
   label,
@@ -53,8 +51,7 @@ function DesktopDrop({
           textTransform: "uppercase",
           color: active || open ? "var(--blue)" : "var(--muted)",
           border: "none",
-          borderBottom:
-            active || open ? "1px solid var(--blue)" : "1px solid transparent",
+          borderBottom: active || open ? "1px solid var(--blue)" : "1px solid transparent",
           background: "transparent",
           cursor: "pointer",
           display: "inline-flex",
@@ -85,7 +82,8 @@ function DesktopDrop({
           {items.map((item) => (
             <Link
               key={item.label}
-              to={hrefOf(item)}
+              to={item.to}
+              hash={item.hash}
               role="menuitem"
               onClick={() => setOpen(false)}
               style={{
@@ -110,21 +108,34 @@ function DesktopDrop({
   );
 }
 
-export function Layout() {
+export function Layout({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [mobileServices, setMobileServices] = useState(false);
-  const location = useLocation();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const hash = useRouterState({ select: (s) => s.location.hash });
+  const { count } = useCart();
 
   useEffect(() => {
     setOpen(false);
     setMobileServices(false);
-  }, [location.pathname, location.hash]);
+  }, [pathname, hash]);
 
   useEffect(() => {
-    if (!location.hash) window.scrollTo(0, 0);
-  }, [location.pathname]);
+    if (!hash) window.scrollTo(0, 0);
+  }, [pathname, hash]);
 
-  const servicesActive = location.pathname.startsWith("/services");
+  const servicesActive = pathname.startsWith("/services");
+
+  function navStyle(isActive: boolean) {
+    return {
+      padding: "0.45rem 0.7rem",
+      fontSize: "0.78rem",
+      letterSpacing: "0.06em",
+      textTransform: "uppercase" as const,
+      color: isActive ? "var(--blue)" : "var(--muted)",
+      borderBottom: isActive ? "1px solid var(--blue)" : "1px solid transparent",
+    };
+  }
 
   return (
     <div className="site">
@@ -167,73 +178,42 @@ export function Layout() {
               justifyContent: "flex-end",
             }}
           >
-            <NavLink
-              to="/"
-              end
-              style={({ isActive }) => ({
-                padding: "0.45rem 0.7rem",
-                fontSize: "0.78rem",
-                letterSpacing: "0.06em",
-                textTransform: "uppercase",
-                color: isActive ? "var(--blue)" : "var(--muted)",
-                borderBottom: isActive ? "1px solid var(--blue)" : "1px solid transparent",
-              })}
-            >
+            <Link to="/" style={navStyle(pathname === "/")}>
               Home
-            </NavLink>
-            <NavLink
+            </Link>
+            <Link
               to="/rent"
-              style={({ isActive }) => ({
-                padding: "0.45rem 0.7rem",
-                fontSize: "0.78rem",
-                letterSpacing: "0.06em",
-                textTransform: "uppercase",
-                color: isActive ? "var(--blue)" : "var(--muted)",
-                borderBottom: isActive ? "1px solid var(--blue)" : "1px solid transparent",
-              })}
+              style={navStyle(
+                pathname.startsWith("/rent") ||
+                  pathname.startsWith("/equipment") ||
+                  pathname.startsWith("/product"),
+              )}
             >
               Rent
-            </NavLink>
-            <NavLink
-              to="/solutions"
-              style={({ isActive }) => ({
-                padding: "0.45rem 0.7rem",
-                fontSize: "0.78rem",
-                letterSpacing: "0.06em",
-                textTransform: "uppercase",
-                color: isActive ? "var(--blue)" : "var(--muted)",
-                borderBottom: isActive ? "1px solid var(--blue)" : "1px solid transparent",
-              })}
-            >
+            </Link>
+            <Link to="/solutions" style={navStyle(pathname.startsWith("/solutions"))}>
               Solutions
-            </NavLink>
+            </Link>
             <DesktopDrop label="Services" items={SERVICES_DROP} active={servicesActive} />
-            <NavLink
-              to="/about"
-              style={({ isActive }) => ({
-                padding: "0.45rem 0.7rem",
-                fontSize: "0.78rem",
-                letterSpacing: "0.06em",
-                textTransform: "uppercase",
-                color: isActive ? "var(--blue)" : "var(--muted)",
-                borderBottom: isActive ? "1px solid var(--blue)" : "1px solid transparent",
-              })}
-            >
+            <Link to="/about" style={navStyle(pathname.startsWith("/about"))}>
               About
-            </NavLink>
-            <NavLink
-              to="/contact"
-              style={({ isActive }) => ({
-                padding: "0.45rem 0.7rem",
-                fontSize: "0.78rem",
-                letterSpacing: "0.06em",
-                textTransform: "uppercase",
-                color: isActive ? "var(--blue)" : "var(--muted)",
-                borderBottom: isActive ? "1px solid var(--blue)" : "1px solid transparent",
-              })}
-            >
+            </Link>
+            <Link to="/contact" style={navStyle(pathname.startsWith("/contact"))}>
               Contact
-            </NavLink>
+            </Link>
+            <Link
+              to="/cart"
+              style={{
+                ...navStyle(pathname.startsWith("/cart") || pathname.startsWith("/checkout")),
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "0.35rem",
+              }}
+              aria-label={`Cart (${count})`}
+            >
+              <ShoppingBag className="size-3.5" />
+              Cart{count > 0 ? ` (${count})` : ""}
+            </Link>
             <a
               className="btn"
               href={whatsappHref("Hi A&M - I'd like to talk about a production.")}
@@ -245,22 +225,42 @@ export function Layout() {
             </a>
           </nav>
 
-          <button
-            type="button"
-            className="mobile-toggle btn-ghost"
-            aria-label={open ? "Close menu" : "Open menu"}
-            onClick={() => setOpen((v) => !v)}
-            style={{
-              display: "inline-flex",
-              minHeight: "2.4rem",
-              padding: "0.4rem 0.75rem",
-              border: "1px solid var(--line)",
-              background: "transparent",
-              cursor: "pointer",
-            }}
-          >
-            {open ? "Close" : "Menu"}
-          </button>
+          <div className="mobile-actions" style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem" }}>
+            <Link
+              to="/cart"
+              className="btn-ghost"
+              aria-label={`Cart (${count})`}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "0.35rem",
+                minHeight: "2.4rem",
+                padding: "0.4rem 0.65rem",
+                border: "1px solid var(--line)",
+                fontSize: "0.78rem",
+              }}
+            >
+              <ShoppingBag className="size-4" />
+              {count > 0 ? <span>{count}</span> : null}
+            </Link>
+            <button
+              type="button"
+              className="mobile-toggle btn-ghost"
+              aria-label={open ? "Close menu" : "Open menu"}
+              onClick={() => setOpen((v) => !v)}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                minHeight: "2.4rem",
+                padding: "0.4rem 0.75rem",
+                border: "1px solid var(--line)",
+                background: "transparent",
+                cursor: "pointer",
+              }}
+            >
+              {open ? "Close" : "Menu"}
+            </button>
+          </div>
         </div>
 
         {open ? (
@@ -273,27 +273,28 @@ export function Layout() {
           >
             <div className="container" style={{ display: "grid", gap: "0.2rem" }}>
               {[
-                { to: "/", label: "Home", end: true },
-                { to: "/rent", label: "Rent" },
-                { to: "/solutions", label: "Solutions" },
-                { to: "/about", label: "About" },
-                { to: "/contact", label: "Contact" },
+                { to: "/", label: "Home", active: pathname === "/" },
+                { to: "/rent", label: "Rent", active: pathname.startsWith("/rent") },
+                { to: "/solutions", label: "Solutions", active: pathname.startsWith("/solutions") },
+                { to: "/about", label: "About", active: pathname.startsWith("/about") },
+                { to: "/quote", label: "Quote", active: pathname.startsWith("/quote") },
+                { to: "/contact", label: "Contact", active: pathname.startsWith("/contact") },
+                { to: "/cart", label: `Cart${count > 0 ? ` (${count})` : ""}`, active: pathname.startsWith("/cart") },
               ].map((item) => (
-                <NavLink
+                <Link
                   key={item.to}
                   to={item.to}
-                  end={item.end}
-                  style={({ isActive }) => ({
+                  style={{
                     padding: "0.75rem 0",
                     borderBottom: "1px solid var(--line)",
-                    color: isActive ? "var(--blue)" : "var(--text)",
+                    color: item.active ? "var(--blue)" : "var(--text)",
                     fontSize: "0.95rem",
                     letterSpacing: "0.04em",
                     textTransform: "uppercase",
-                  })}
+                  }}
                 >
                   {item.label}
-                </NavLink>
+                </Link>
               ))}
 
               <button
@@ -320,7 +321,8 @@ export function Layout() {
                 ? SERVICES_DROP.map((item) => (
                     <Link
                       key={item.label}
-                      to={hrefOf(item)}
+                      to={item.to}
+                      hash={item.hash}
                       style={{
                         padding: "0.55rem 0 0.55rem 0.85rem",
                         color: "var(--muted)",
@@ -340,16 +342,14 @@ export function Layout() {
                 rel="noreferrer"
                 style={{ marginTop: "0.75rem" }}
               >
-                Talk to A&M
+                Talk to A&amp;M
               </a>
             </div>
           </div>
         ) : null}
       </header>
 
-      <main>
-        <Outlet />
-      </main>
+      <main>{children}</main>
 
       <footer
         style={{
@@ -369,13 +369,25 @@ export function Layout() {
             }}
           >
             <div>
-              <img src={logo} alt="" width={160} height={60} style={{ height: "2.5rem", width: "auto" }} />
-              <p className="muted" style={{ marginTop: "1rem", maxWidth: "28ch", fontSize: "0.95rem" }}>
-                Professional audio rental & technical solutions.
+              <img
+                src={logo}
+                alt=""
+                width={160}
+                height={60}
+                style={{ height: "2.5rem", width: "auto" }}
+              />
+              <p
+                className="muted"
+                style={{ marginTop: "1rem", maxWidth: "28ch", fontSize: "0.95rem" }}
+              >
+                Professional audio rental &amp; technical solutions.
               </p>
             </div>
             <div>
-              <div className="mono" style={{ color: "var(--blue)", fontSize: "0.7rem", marginBottom: "0.85rem" }}>
+              <div
+                className="mono"
+                style={{ color: "var(--blue)", fontSize: "0.7rem", marginBottom: "0.85rem" }}
+              >
                 Navigate
               </div>
               <div style={{ display: "grid", gap: "0.45rem" }}>
@@ -388,11 +400,22 @@ export function Layout() {
                 <Link to="/services" className="muted" style={{ fontSize: "0.92rem" }}>
                   Services
                 </Link>
-                <Link to="/services#how-it-works" className="muted" style={{ fontSize: "0.92rem" }}>
+                <Link
+                  to="/services"
+                  hash="how-it-works"
+                  className="muted"
+                  style={{ fontSize: "0.92rem" }}
+                >
                   How it works
                 </Link>
                 <Link to="/about" className="muted" style={{ fontSize: "0.92rem" }}>
                   About
+                </Link>
+                <Link to="/quote" className="muted" style={{ fontSize: "0.92rem" }}>
+                  Request a quote
+                </Link>
+                <Link to="/rental-policy" className="muted" style={{ fontSize: "0.92rem" }}>
+                  Rental policy
                 </Link>
                 <Link to="/contact" className="muted" style={{ fontSize: "0.92rem" }}>
                   Contact
@@ -400,11 +423,14 @@ export function Layout() {
               </div>
             </div>
             <div>
-              <div className="mono" style={{ color: "var(--blue)", fontSize: "0.7rem", marginBottom: "0.85rem" }}>
+              <div
+                className="mono"
+                style={{ color: "var(--blue)", fontSize: "0.7rem", marginBottom: "0.85rem" }}
+              >
                 Start
               </div>
               <div className="btn-row">
-                <Link className="btn" to="/contact">
+                <Link className="btn" to="/quote">
                   Request a quote
                 </Link>
                 <Link className="btn btn-ghost" to="/rent">
@@ -425,7 +451,7 @@ export function Layout() {
               fontSize: "0.8rem",
             }}
           >
-            <span>© {new Date().getFullYear()} Amplifiers & Meters</span>
+            <span>© {new Date().getFullYear()} Amplifiers &amp; Meters</span>
             <span>Professional Audio. Ready for the Show.</span>
           </div>
         </div>
@@ -434,7 +460,7 @@ export function Layout() {
       <style>{`
         @media (min-width: 980px) {
           .desktop-nav { display: flex !important; }
-          .mobile-toggle { display: none !important; }
+          .mobile-actions { display: none !important; }
         }
       `}</style>
     </div>

@@ -1,21 +1,29 @@
+import { createFileRoute, Link, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
-import { Reveal } from "../components/Reveal";
-import { syncGridClass } from "../components/WhyIcons";
-import { SERVICES, STEPS } from "../data/site";
+import { Layout } from "@/components/Layout";
+import { Reveal } from "@/components/Reveal";
+import { syncGridClass } from "@/components/WhyIcons";
+import { SERVICES, STEPS } from "@/data/site";
 
-export function Services() {
-  const location = useLocation();
+export const Route = createFileRoute("/services")({
+  head: () => ({
+    meta: [{ title: "Technical Services - Amplifiers & Meters" }],
+  }),
+  component: ServicesPage,
+});
+
+function ServicesPage() {
+  const hash = useRouterState({ select: (s) => s.location.hash });
 
   useEffect(() => {
-    if (location.hash === "#how-it-works") {
+    if (hash.replace(/^#/, "") === "how-it-works") {
       const el = document.getElementById("how-it-works");
       el?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-  }, [location.hash]);
+  }, [hash]);
 
   return (
-    <>
+    <Layout>
       <section className="section">
         <div className="container">
           <Reveal>
@@ -34,7 +42,10 @@ export function Services() {
             </p>
           </Reveal>
 
-          <div className={`grid-hair ${syncGridClass(SERVICES.length)}`} style={{ marginTop: "2.5rem" }}>
+          <div
+            className={`grid-hair ${syncGridClass(SERVICES.length)}`}
+            style={{ marginTop: "2.5rem" }}
+          >
             {SERVICES.map((s, i) => (
               <Reveal key={s.title} delay={i * 50}>
                 <article className="lift-card" style={{ padding: "1.5rem", height: "100%" }}>
@@ -52,11 +63,18 @@ export function Services() {
         </div>
       </section>
 
-      <section id="how-it-works" className="section" style={{ paddingTop: 0, scrollMarginTop: "5.5rem" }}>
+      <section
+        id="how-it-works"
+        className="section"
+        style={{ paddingTop: 0, scrollMarginTop: "5.5rem" }}
+      >
         <div className="container">
           <Reveal>
             <p className="eyebrow">How it works</p>
-            <h2 className="display" style={{ fontSize: "clamp(2rem, 4vw, 3.2rem)", marginTop: "0.85rem" }}>
+            <h2
+              className="display"
+              style={{ fontSize: "clamp(2rem, 4vw, 3.2rem)", marginTop: "0.85rem" }}
+            >
               Six steps. No theatre.
             </h2>
             <p className="muted" style={{ marginTop: "0.85rem", maxWidth: "36rem" }}>
@@ -92,7 +110,7 @@ export function Services() {
           </div>
 
           <div className="btn-row" style={{ marginTop: "2rem" }}>
-            <Link className="btn" to="/contact">
+            <Link className="btn" to="/quote">
               Tell us what you need
             </Link>
             <Link className="btn btn-ghost" to="/rent">
@@ -101,6 +119,6 @@ export function Services() {
           </div>
         </div>
       </section>
-    </>
+    </Layout>
   );
 }
