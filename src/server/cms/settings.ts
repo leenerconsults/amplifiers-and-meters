@@ -90,9 +90,13 @@ export async function writeSiteSettings(next: SitePricingSettings): Promise<Site
 
   const io = await tryFs();
   if (io) {
-    const file = io.path.join(process.cwd(), ...SETTINGS_REL);
-    await io.fs.mkdir(io.path.dirname(file), { recursive: true });
-    await io.fs.writeFile(file, JSON.stringify(clean, null, 2), "utf8");
+    try {
+      const file = io.path.join(process.cwd(), ...SETTINGS_REL);
+      await io.fs.mkdir(io.path.dirname(file), { recursive: true });
+      await io.fs.writeFile(file, JSON.stringify(clean, null, 2), "utf8");
+    } catch {
+      /* keep memorySettings when filesystem is read-only */
+    }
   }
   return clean;
 }

@@ -1,21 +1,52 @@
+import { useEffect, useState } from "react";
 import logoLight from "@/assets/logo-light.png";
 import {
   BANK_TRANSFER_DETAILS,
+  type BankTransferDetails,
   BRAND,
   EMAIL,
   formatDayRate,
   PHONE_DISPLAY,
   POSITIONING,
 } from "@/data/site";
+import { getPublicBusinessConfig } from "@/fn/settings";
 import type { CmsOrder } from "@/lib/cms/types";
 import { lineTotalNgn, quoteTotalNgn } from "@/lib/quote-doc";
 
 type Props = {
   order: CmsOrder;
+  bankDetails?: BankTransferDetails;
 };
 
 /** Printable quote / proforma block (use with window.print). */
-export function QuoteProforma({ order }: Props) {
+export function QuoteProforma({ order, bankDetails }: Props) {
+  const [runtimeBank, setRuntimeBank] = useState<BankTransferDetails>(
+    bankDetails ?? BANK_TRANSFER_DETAILS,
+  );
+  const [contactEmail, setContactEmail] = useState(EMAIL);
+  const [phoneDisplay, setPhoneDisplay] = useState(PHONE_DISPLAY);
+
+  useEffect(() => {
+    if (bankDetails) {
+      setRuntimeBank(bankDetails);
+      return;
+    }
+    let cancelled = false;
+    void getPublicBusinessConfig()
+      .then((cfg) => {
+        if (cancelled) return;
+        setRuntimeBank(cfg.bank);
+        setContactEmail(cfg.email);
+        setPhoneDisplay(cfg.phoneDisplay);
+      })
+      .catch(() => {
+        /* keep static fallback */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [bankDetails]);
+
   const total = order.totalNgn || quoteTotalNgn(order.items);
   const issued = new Date(order.createdAt).toLocaleDateString("en-NG", {
     year: "numeric",
@@ -31,7 +62,7 @@ export function QuoteProforma({ order }: Props) {
           <p className="mt-3 text-xs leading-relaxed text-neutral-600">
             {POSITIONING}
             <br />
-            {EMAIL} · {PHONE_DISPLAY}
+            {contactEmail} · {phoneDisplay}
           </p>
         </div>
         <div className="text-right">
@@ -111,23 +142,23 @@ export function QuoteProforma({ order }: Props) {
         <dl className="mt-3 grid gap-1.5 text-sm text-neutral-800 sm:grid-cols-2">
           <div>
             <dt className="text-[11px] text-neutral-500">Bank</dt>
-            <dd className="font-medium">{BANK_TRANSFER_DETAILS.bankName}</dd>
+            <dd className="font-medium">{runtimeBank.bankName}</dd>
           </div>
           <div>
             <dt className="text-[11px] text-neutral-500">Account name</dt>
-            <dd className="font-medium">{BANK_TRANSFER_DETAILS.accountName}</dd>
+            <dd className="font-medium">{runtimeBank.accountName}</dd>
           </div>
           <div className="sm:col-span-2">
             <dt className="text-[11px] text-neutral-500">Account number</dt>
             <dd className="font-mono text-base font-semibold tracking-wide">
-              {BANK_TRANSFER_DETAILS.accountNumber}
+              {runtimeBank.accountNumber}
             </dd>
           </div>
         </dl>
         <p className="mt-3 text-xs text-neutral-600">
-          {BANK_TRANSFER_DETAILS.configured
-            ? `Please use quote ID (${order.id}) as your transfer reference and send proof of payment to ${EMAIL}.`
-            : BANK_TRANSFER_DETAILS.note}
+          {runtimeBank.configured
+            ? `Please use quote ID (${order.id}) as your transfer reference and send proof of payment to ${contactEmail}.`
+            : runtimeBank.note}
         </p>
       </section>
 

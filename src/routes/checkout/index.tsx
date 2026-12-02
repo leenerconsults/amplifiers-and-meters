@@ -203,12 +203,19 @@ function CheckoutPage() {
           </p>
 
           {payReady === false ? (
-            <div className="panel mt-8 p-5 text-sm">
-              Online payment is not configured on this environment yet. Use{" "}
-              <Link to="/quote" className="font-semibold text-[var(--blue)] underline">
-                Get a Quote
-              </Link>{" "}
-              or WhatsApp for now.
+            <div className="panel mt-8 flex flex-wrap items-center justify-between gap-4 p-5 text-sm">
+              <div>
+                <p className="font-semibold text-[var(--navy)]">
+                  Online card checkout is paused pending VitalSwap keys.
+                </p>
+                <p className="muted mt-1 text-xs">
+                  Your kit and dates are preserved. Send a quote request for manual invoicing and
+                  bank transfer confirmation.
+                </p>
+              </div>
+              <Link to="/quote" className="btn shrink-0 px-4 py-2 text-xs">
+                Request a quote instead
+              </Link>
             </div>
           ) : null}
 
@@ -375,9 +382,11 @@ function CheckoutPage() {
               >
                 {busy
                   ? "Opening payment…"
-                  : ok === false
-                    ? "Fix availability to pay"
-                    : `Pay ${formatDayRate(totalNgn)}`}
+                  : payReady === false
+                    ? "Online payment unavailable"
+                    : ok === false
+                      ? "Fix availability to pay"
+                      : `Pay ${formatDayRate(totalNgn)}`}
               </button>
             </form>
 

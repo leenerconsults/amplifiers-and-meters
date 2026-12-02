@@ -22,6 +22,11 @@ type Status = {
   mode: string;
   cmsBackend?: "supabase" | "file";
   supabase?: boolean;
+  resendConfigured?: boolean;
+  turnstileConfigured?: boolean;
+  bankConfigured?: boolean;
+  whatsappConfigured?: boolean;
+  usingDefaultAdmin?: boolean;
 };
 
 function DashboardHome() {
@@ -166,6 +171,52 @@ function DashboardHome() {
             {vsSandbox
               ? "Live merchant keys need VITALSWAP_MODE=production in production. Sandbox mode calls the test API."
               : "Checkout creates a server session, then opens the VitalSwap widget on /checkout."}
+          </p>
+        </div>
+
+        <div className="panel p-6">
+          <div className="flex items-center gap-2">
+            {vs?.resendConfigured ? (
+              <CheckCircle2 className="size-4 text-emerald-600" strokeWidth={1.75} />
+            ) : (
+              <AlertTriangle className="size-4 text-amber-600" strokeWidth={1.75} />
+            )}
+            <div className="mono text-[10px] tracking-[0.14em] text-[var(--blue)] uppercase">
+              Email &amp; bot protection
+            </div>
+          </div>
+          <p className="mt-3 text-sm font-semibold text-[var(--navy)]">
+            {vs?.resendConfigured ? "Resend configured" : "Email alerts paused (RESEND_API_KEY unset)"}
+          </p>
+          <p className="muted mt-2 text-sm leading-relaxed">
+            Quotes and bookings still save to the dashboard. Turnstile CAPTCHA:{" "}
+            <span className="font-medium text-[var(--navy)]">
+              {vs?.turnstileConfigured ? "active" : "not set (honeypot active)"}
+            </span>
+            .
+          </p>
+        </div>
+
+        <div className="panel p-6">
+          <div className="flex items-center gap-2">
+            {vs?.bankConfigured && !vs?.usingDefaultAdmin ? (
+              <CheckCircle2 className="size-4 text-emerald-600" strokeWidth={1.75} />
+            ) : (
+              <AlertTriangle className="size-4 text-amber-600" strokeWidth={1.75} />
+            )}
+            <div className="mono text-[10px] tracking-[0.14em] text-[var(--blue)] uppercase">
+              Bank &amp; admin access
+            </div>
+          </div>
+          <p className="mt-3 text-sm font-semibold text-[var(--navy)]">
+            {vs?.bankConfigured
+              ? "Bank transfer details loaded"
+              : "Bank details showing TBC placeholder"}
+          </p>
+          <p className="muted mt-2 text-sm leading-relaxed">
+            {vs?.usingDefaultAdmin
+              ? "Admin password is still the local dev default (change-me). Override DASHBOARD_PASSWORD and DASHBOARD_SESSION_SECRET before going live."
+              : "Custom admin password configured."}
           </p>
         </div>
       </div>

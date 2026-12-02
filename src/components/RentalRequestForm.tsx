@@ -98,8 +98,8 @@ export function RentalRequestForm({
         </p>
         {!done.emailSent ? (
           <p className="muted mt-3 text-sm">
-            Saved to the dashboard
-            {done.emailNote ? ` · ${done.emailNote}` : ""}. You can also ping us on WhatsApp now.
+            Saved to our operations queue. You can also message us on WhatsApp with your reference
+            for an immediate reply.
           </p>
         ) : null}
         <div className="btn-row mt-8">

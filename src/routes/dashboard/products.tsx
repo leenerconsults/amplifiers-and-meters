@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, LayoutGrid, LayoutList } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { formatDayRate, resolveProductImage } from "@/data/site";
@@ -53,6 +53,9 @@ function ProductsPage() {
     ]);
     setStore(catalog);
     setUploadsEnabled(status.uploads);
+    setForm((f) =>
+      f.categoryId ? f : { ...f, categoryId: catalog.categories[0]?.id || "" },
+    );
   }, []);
 
   useEffect(() => {
@@ -352,6 +355,15 @@ function ProductsPage() {
                       </td>
                       <td className="px-3 py-3">{p.active ? "Yes" : "No"}</td>
                       <td className="space-x-3 px-3 py-3 text-right">
+                        {p.active ? (
+                          <Link
+                            to="/product/$productId"
+                            params={{ productId: p.id }}
+                            className="text-xs text-[var(--muted)] hover:text-[var(--navy)]"
+                          >
+                            View
+                          </Link>
+                        ) : null}
                         <button
                           type="button"
                           className="text-xs font-medium text-[var(--blue)]"
@@ -409,6 +421,15 @@ function ProductsPage() {
                       Updated {formatShortDate(p.updatedAt)}
                     </p>
                     <div className="mt-4 flex gap-3">
+                      {p.active ? (
+                        <Link
+                          to="/product/$productId"
+                          params={{ productId: p.id }}
+                          className="text-xs text-[var(--muted)] hover:text-[var(--navy)]"
+                        >
+                          View
+                        </Link>
+                      ) : null}
                       <button
                         type="button"
                         className="text-xs font-medium text-[var(--blue)]"
@@ -520,7 +541,8 @@ function ProductsPage() {
             />
           ) : (
             <p className="muted mt-2 text-xs leading-relaxed">
-              File upload needs Supabase. Configure env + bucket, or paste an image URL below.
+              Optional — leave blank to use the category photo, paste a URL below, or upload once
+              Supabase storage is connected.
             </p>
           )}
           {uploading ? <p className="muted mt-1 text-xs">Uploading…</p> : null}

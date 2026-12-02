@@ -467,5 +467,21 @@ export const getVitalSwapStatus = createServerFn({ method: "POST" })
       userIdSet: Boolean(process.env["VITALSWAP_USER_ID"]),
       cmsBackend: cmsBackendMode(),
       supabase: isSupabaseConfigured(),
+      resendConfigured: Boolean(process.env["RESEND_API_KEY"]?.trim()),
+      turnstileConfigured: Boolean(
+        process.env["TURNSTILE_SITE_KEY"]?.trim() || process.env["VITE_TURNSTILE_SITE_KEY"]?.trim(),
+      ),
+      bankConfigured: Boolean(
+        (process.env["BANK_NAME"]?.trim() || process.env["VITE_BANK_NAME"]?.trim()) &&
+          (process.env["BANK_ACCOUNT_NAME"]?.trim() ||
+            process.env["VITE_BANK_ACCOUNT_NAME"]?.trim()) &&
+          (process.env["BANK_ACCOUNT_NUMBER"]?.trim() ||
+            process.env["VITE_BANK_ACCOUNT_NUMBER"]?.trim()),
+      ),
+      whatsappConfigured: Boolean(
+        process.env["WHATSAPP_NUMBER"]?.trim() || process.env["VITE_WHATSAPP_NUMBER"]?.trim(),
+      ),
+      usingDefaultAdmin:
+        !process.env["DASHBOARD_PASSWORD"] || process.env["DASHBOARD_PASSWORD"] === "change-me",
     };
   });

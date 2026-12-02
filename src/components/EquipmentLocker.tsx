@@ -40,7 +40,7 @@ export function EquipmentLocker() {
   );
   const [items, setItems] = useState<DisplayItem[]>([]);
   const [loaded, setLoaded] = useState(false);
-  const [active, setActive] = useState<string>(EQUIPMENT_CATEGORIES[0].name);
+  const [active, setActive] = useState<string>("All");
   const [query, setQuery] = useState("");
 
   useEffect(() => {
@@ -49,21 +49,20 @@ export function EquipmentLocker() {
         const cats = catalog.categories.map((c) => c.name);
         const catName = Object.fromEntries(catalog.categories.map((c) => [c.id, c.name]));
         if (cats.length) setCategories(cats);
-        setItems(
-          catalog.products.map((p) => {
-            const category = catName[p.categoryId] || "Other";
-            return {
-              id: p.id,
-              name: p.name,
-              category,
-              dayRate: p.dayRate,
-              imageUrl: resolveProductImage(p.imageUrl, category),
-              quantity: p.quantity,
-              ...(p.notes ? { notes: p.notes } : {}),
-            };
-          }),
-        );
-        if (cats[0]) setActive(cats[0]);
+        const loadedItems = catalog.products.map((p) => {
+          const category = catName[p.categoryId] || "Other";
+          return {
+            id: p.id,
+            name: p.name,
+            category,
+            dayRate: p.dayRate,
+            imageUrl: resolveProductImage(p.imageUrl, category),
+            quantity: p.quantity,
+            ...(p.notes ? { notes: p.notes } : {}),
+          };
+        });
+        setItems(loadedItems);
+        setActive("All");
       })
       .catch(() => {
         /* fallback to categories list */
@@ -72,9 +71,10 @@ export function EquipmentLocker() {
   }, []);
 
   const searching = query.trim().length > 0;
+  const tabs = useMemo(() => ["All", ...categories], [categories]);
 
   const filtered = useMemo(() => {
-    const list = searching ? items : items.filter((g) => g.category === active);
+    const list = searching || active === "All" ? items : items.filter((g) => g.category === active);
     return list.filter((g) => matchesQuery(g, query));
   }, [items, active, query, searching]);
 
@@ -121,7 +121,22 @@ export function EquipmentLocker() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- filteredKey encodes visible ids
   }, [filteredKey, startDate, endDate]);
 
-  if (loaded && !items.length) {
+  if (!loaded) {
+    return (
+      <section className="section">
+        <div className="container">
+          <div className="panel p-8">
+            <p className="mono text-xs tracking-[0.14em] text-[var(--blue)] uppercase">
+              Loading equipment
+            </p>
+            <p className="muted mt-2 text-sm">Fetching live locker availability…</p>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (!items.length) {
     return (
       <>
         <section className="section">
@@ -191,7 +206,13 @@ export function EquipmentLocker() {
     );
   }
 
-  const heroLabel = searching ? (filtered.length ? "Search" : "No matches") : active;
+  const heroLabel = searching
+    ? filtered.length
+      ? "Search"
+      : "No matches"
+    : active === "All"
+      ? "All Equipment"
+      : active;
   const heroImage =
     filtered[0]?.imageUrl || CATEGORY_IMAGES[active] || CATEGORY_IMAGES["Consoles"];
   const calendarItem = calendarFor ? items.find((g) => g.id === calendarFor) : null;
@@ -252,7 +273,7 @@ export function EquipmentLocker() {
           role="tablist"
           aria-label="Equipment categories"
         >
-          {categories.map((t) => (
+          {tabs.map((t) => (
             <button
               key={t}
               role="tab"

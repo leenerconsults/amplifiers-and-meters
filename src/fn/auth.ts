@@ -13,6 +13,8 @@ function dashPassword() {
 }
 
 function expectedToken() {
+  const explicit = process.env["DASHBOARD_TOKEN"]?.trim();
+  if (explicit) return explicit;
   const secret = process.env["DASHBOARD_SESSION_SECRET"] || "am-dev-secret";
   const password = dashPassword();
   const user = dashUsername();

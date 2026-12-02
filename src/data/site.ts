@@ -12,10 +12,22 @@ export const POSITIONING = "Professional Audio Rental & Technical Solutions";
 export const SUPPORT =
   "Professional Equipment. Reliable Service. Technical Expertise.";
 
+function envPublic(key: string): string {
+  const metaEnv = (import.meta as unknown as { env?: Record<string, string | undefined> }).env;
+  const fromVite = metaEnv?.[key]?.trim();
+  if (fromVite) return fromVite;
+  if (typeof process !== "undefined") {
+    const fromProcess = process.env[key]?.trim();
+    if (fromProcess) return fromProcess;
+  }
+  return "";
+}
+
 /** Placeholder until client shares live contacts */
-export const WHATSAPP = "2348000000000";
-export const EMAIL = "info@amplifiersandmeters.com";
-export const PHONE_DISPLAY = "+234";
+export const WHATSAPP = envPublic("VITE_WHATSAPP_NUMBER") || "2348000000000";
+export const EMAIL = envPublic("VITE_CONTACT_EMAIL") || "info@amplifiersandmeters.com";
+export const PHONE_DISPLAY = envPublic("VITE_PHONE_DISPLAY") || "+234";
+export const SITE_URL = envPublic("VITE_SITE_URL") || "https://amplifiersandmeters.com";
 
 export const whatsappHref = (msg?: string) =>
   `https://wa.me/${WHATSAPP}${msg ? `?text=${encodeURIComponent(msg)}` : ""}`;
@@ -30,17 +42,32 @@ export function formatDayRate(rate: number) {
   return formatNgn(rate);
 }
 
+export type BankTransferDetails = {
+  configured: boolean;
+  bankName: string;
+  accountName: string;
+  accountNumber: string;
+  note: string;
+};
+
 /**
  * Placeholder bank transfer block for proforma quotes until client provides live account details.
  * Never guess or copy another business's banking information.
  */
-export const BANK_TRANSFER_DETAILS = {
-  configured: false,
-  bankName: "Bank name TBC",
-  accountName: "Account name TBC",
-  accountNumber: "Account number TBC",
+const ENV_BANK_NAME = envPublic("VITE_BANK_NAME");
+const ENV_BANK_ACCOUNT_NAME = envPublic("VITE_BANK_ACCOUNT_NAME");
+const ENV_BANK_ACCOUNT_NUMBER = envPublic("VITE_BANK_ACCOUNT_NUMBER");
+const ENV_BANK_CONFIGURED = Boolean(
+  ENV_BANK_NAME && ENV_BANK_ACCOUNT_NAME && ENV_BANK_ACCOUNT_NUMBER,
+);
+
+export const BANK_TRANSFER_DETAILS: BankTransferDetails = {
+  configured: ENV_BANK_CONFIGURED,
+  bankName: ENV_BANK_NAME || "Bank name TBC",
+  accountName: ENV_BANK_ACCOUNT_NAME || "Account name TBC",
+  accountNumber: ENV_BANK_ACCOUNT_NUMBER || "Account number TBC",
   note: "Confirm Amplifiers & Meters bank transfer details directly before sending payment.",
-} as const;
+};
 
 export const EQUIPMENT_CATEGORIES = [
   { slug: "consoles", name: "Consoles", blurb: "Digital FOH & monitor desks." },

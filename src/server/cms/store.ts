@@ -247,9 +247,13 @@ async function writeToFileOrMemory(store: CmsStore): Promise<void> {
   memoryStore = structuredClone(store);
   const io = await tryFs();
   if (!io) return;
-  const file = storePath(io.path);
-  await io.fs.mkdir(io.path.dirname(file), { recursive: true });
-  await io.fs.writeFile(file, JSON.stringify(store, null, 2), "utf8");
+  try {
+    const file = storePath(io.path);
+    await io.fs.mkdir(io.path.dirname(file), { recursive: true });
+    await io.fs.writeFile(file, JSON.stringify(store, null, 2), "utf8");
+  } catch {
+    /* keep memoryStore when filesystem is read-only */
+  }
 }
 
 export async function readCmsStore(): Promise<CmsStore> {
