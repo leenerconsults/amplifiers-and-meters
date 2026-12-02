@@ -1,3 +1,10 @@
+import catConsoles from "@/assets/cat-consoles.jpg";
+import catSpeakers from "@/assets/cat-speakers.jpg";
+import catWireless from "@/assets/cat-wireless.jpg";
+import heroFoh from "@/assets/hero-foh.jpg";
+import prepCases from "@/assets/prep-cases.jpg";
+import solBroadcast from "@/assets/sol-broadcast.jpg";
+
 export const BRAND = "Amplifiers & Meters";
 export const BRAND_SHORT = "A&M";
 export const TAGLINE = "Professional audio. Ready for the show.";
@@ -13,6 +20,28 @@ export const PHONE_DISPLAY = "+234";
 export const whatsappHref = (msg?: string) =>
   `https://wa.me/${WHATSAPP}${msg ? `?text=${encodeURIComponent(msg)}` : ""}`;
 
+export const WHATSAPP_URL = whatsappHref();
+
+export function formatNgn(amount: number) {
+  return `₦${Math.round(amount).toLocaleString("en-NG")}`;
+}
+
+export function formatDayRate(rate: number) {
+  return formatNgn(rate);
+}
+
+/**
+ * Placeholder bank transfer block for proforma quotes until client provides live account details.
+ * Never guess or copy another business's banking information.
+ */
+export const BANK_TRANSFER_DETAILS = {
+  configured: false,
+  bankName: "Bank name TBC",
+  accountName: "Account name TBC",
+  accountNumber: "Account number TBC",
+  note: "Confirm Amplifiers & Meters bank transfer details directly before sending payment.",
+} as const;
+
 export const EQUIPMENT_CATEGORIES = [
   { slug: "consoles", name: "Consoles", blurb: "Digital FOH & monitor desks." },
   { slug: "stageboxes", name: "Stageboxes", blurb: "Digital snakes and I/O." },
@@ -26,6 +55,29 @@ export const EQUIPMENT_CATEGORIES = [
   { slug: "comms", name: "Communications", blurb: "Clear show communications." },
   { slug: "accessories", name: "Accessories", blurb: "Stands, cases, cabling." },
 ] as const;
+
+export const CATEGORY_IMAGES: Record<string, string> = {
+  Consoles: catConsoles,
+  Stageboxes: prepCases,
+  Microphones: solBroadcast,
+  Wireless: catWireless,
+  IEM: catWireless,
+  Speakers: catSpeakers,
+  Amplifiers: prepCases,
+  Monitoring: catSpeakers,
+  "Signal & Connectivity": heroFoh,
+  Communications: solBroadcast,
+  Accessories: prepCases,
+};
+
+export function resolveProductImage(url: string, categoryName?: string): string {
+  const trimmed = url.trim();
+  if (trimmed) return trimmed;
+  if (categoryName && CATEGORY_IMAGES[categoryName]) {
+    return CATEGORY_IMAGES[categoryName];
+  }
+  return catConsoles;
+}
 
 export const SOLUTIONS = [
   {

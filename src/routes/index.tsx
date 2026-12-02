@@ -1,15 +1,15 @@
-import { Link } from "react-router-dom";
-import prep from "../assets/prep-cases.jpg";
-import consol from "../assets/cat-consoles.jpg";
-import speakers from "../assets/cat-speakers.jpg";
-import wireless from "../assets/cat-wireless.jpg";
-import church from "../assets/sol-church.jpg";
-import broadcast from "../assets/sol-broadcast.jpg";
-import { Reveal } from "../components/Reveal";
-import { syncGridClass, WhyIcon } from "../components/WhyIcons";
-import { STEPS, SUPPORT, TAGLINE, WHY } from "../data/site";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import broadcast from "@/assets/sol-broadcast.jpg";
+import church from "@/assets/sol-church.jpg";
+import consol from "@/assets/cat-consoles.jpg";
+import prep from "@/assets/prep-cases.jpg";
+import speakers from "@/assets/cat-speakers.jpg";
+import wireless from "@/assets/cat-wireless.jpg";
+import { Layout } from "@/components/Layout";
+import { Reveal } from "@/components/Reveal";
+import { syncGridClass, WhyIcon } from "@/components/WhyIcons";
+import { STEPS, SUPPORT, TAGLINE, WHY } from "@/data/site";
 
-/** Mix of people + brand marks for social proof stack */
 const TRUST_STACK = [
   { type: "photo" as const, src: "/trust/face-1.jpg" },
   { type: "logo" as const, src: "/trust/logo-wave.svg" },
@@ -26,9 +26,13 @@ const HERO_CATS = [
   { img: speakers, label: "Speakers", to: "/rent" },
 ] as const;
 
-export function Home() {
+export const Route = createFileRoute("/")({
+  component: HomePage,
+});
+
+function HomePage() {
   return (
-    <>
+    <Layout>
       <section className="section" style={{ paddingTop: "4.5rem", paddingBottom: "2.5rem" }}>
         <div className="container-wide">
           <div className="hero-editorial reveal">
@@ -48,7 +52,10 @@ export function Home() {
               </h1>
             </div>
             <div style={{ alignSelf: "end", paddingBottom: "0.35rem" }}>
-              <p className="muted" style={{ fontSize: "1.02rem", lineHeight: 1.7, maxWidth: "34rem" }}>
+              <p
+                className="muted"
+                style={{ fontSize: "1.02rem", lineHeight: 1.7, maxWidth: "34rem" }}
+              >
                 {SUPPORT} Consoles, wireless, IEM, speakers and complete production packages,
                 prepared for the room, ready for the cue.
               </p>
@@ -56,7 +63,7 @@ export function Home() {
                 <Link className="btn" to="/rent">
                   Rent equipment
                 </Link>
-                <Link className="btn btn-ghost" to="/contact">
+                <Link className="btn btn-ghost" to="/quote">
                   Request a quote
                 </Link>
               </div>
@@ -143,7 +150,7 @@ export function Home() {
       <section className="section" style={{ paddingTop: 0 }}>
         <div className="container">
           <Reveal>
-            <p className="eyebrow">Why A&M</p>
+            <p className="eyebrow">Why A&amp;M</p>
             <h2
               className="display"
               style={{ fontSize: "clamp(2rem, 4vw, 3.2rem)", marginTop: "0.85rem", maxWidth: "16ch" }}
@@ -191,7 +198,12 @@ export function Home() {
                 />
                 <div
                   className="on-dark"
-                  style={{ position: "absolute", left: "1.25rem", bottom: "1.25rem", right: "1.25rem" }}
+                  style={{
+                    position: "absolute",
+                    left: "1.25rem",
+                    bottom: "1.25rem",
+                    right: "1.25rem",
+                  }}
                 >
                   <p className="eyebrow">Prepared</p>
                   <h2
@@ -204,7 +216,8 @@ export function Home() {
               </div>
               <div style={{ display: "grid", gap: "1.25rem" }}>
                 <Link
-                  to="/solutions#churches"
+                  to="/solutions"
+                  hash="churches"
                   className="media-frame zoom-media lift-card"
                   style={{ minHeight: "170px" }}
                 >
@@ -230,11 +243,16 @@ export function Home() {
                   </span>
                 </Link>
                 <Link
-                  to="/solutions#broadcast"
+                  to="/solutions"
+                  hash="broadcast"
                   className="media-frame zoom-media lift-card"
                   style={{ minHeight: "170px" }}
                 >
-                  <img src={broadcast} alt="Broadcast / capture environment" style={{ opacity: 0.9 }} />
+                  <img
+                    src={broadcast}
+                    alt="Broadcast / capture environment"
+                    style={{ opacity: 0.9 }}
+                  />
                   <div
                     style={{
                       position: "absolute",
@@ -304,10 +322,10 @@ export function Home() {
             ))}
           </ol>
           <div className="btn-row" style={{ marginTop: "1.75rem" }}>
-            <Link className="btn" to="/services#how-it-works">
+            <Link className="btn" to="/services" hash="how-it-works">
               Full process
             </Link>
-            <Link className="btn btn-ghost" to="/contact">
+            <Link className="btn btn-ghost" to="/quote">
               Start a request
             </Link>
           </div>
@@ -319,6 +337,6 @@ export function Home() {
           .split-band { grid-template-columns: 1fr !important; }
         }
       `}</style>
-    </>
+    </Layout>
   );
 }
